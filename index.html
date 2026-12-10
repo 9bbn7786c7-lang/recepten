@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Mijn recepten</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B3236">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recepten">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EAF0F1; --ink:#1B3236; --muted:#4F666A; --card:#FFFFFF;
+  --c1:#F2B544; --c2:#E86A4F; --c3:#6BA58C; --c4:#7C5C9E;
+  --on:#1B3236;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#13201F; --ink:#EAF0EE; --muted:#9DB3B0; --card:#1D2E2D;
+    --c1:#D9A234; --c2:#D4583F; --c3:#4F8A71; --c4:#8E6DB3; --on:#10201F;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13201F; --ink:#EAF0EE; --muted:#9DB3B0; --card:#1D2E2D;
+  --c1:#D9A234; --c2:#D4583F; --c3:#4F8A71; --c4:#8E6DB3; --on:#10201F;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+  font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:clamp(2.4rem,9vw,4rem);font-weight:800;line-height:1;margin:12px 0 10px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 28px;max-width:44ch}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+.tile{appearance:none;border:0;cursor:pointer;text-align:left;font:inherit;color:var(--on);
+  border-radius:22px 22px 22px 6px;padding:18px 16px;min-height:132px;display:flex;flex-direction:column;
+  justify-content:space-between;transition:transform .15s}
+.tile:hover{transform:translateY(-3px) rotate(-.6deg)}
+.tile:focus-visible,.back:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.tile .e{font-size:2.2rem;line-height:1}
+.tile .n{font-weight:800;font-size:1.15rem}
+.tile .k{font-size:.85rem;opacity:.8}
+.t1{background:var(--c1)}.t2{background:var(--c2)}.t3{background:var(--c3)}.t4{background:var(--c4)}
+.back{appearance:none;border:2px solid var(--ink);background:none;color:var(--ink);font:inherit;font-weight:600;
+  border-radius:999px;padding:8px 16px;cursor:pointer}
+.empty{background:var(--card);border-radius:22px;padding:28px 22px;margin-top:24px}
+.empty p{margin:6px 0 0;color:var(--muted)}
+.big{font-size:3rem;margin:0}
+.btn{appearance:none;border:0;background:var(--c1);color:var(--on);font:inherit;font-weight:800;border-radius:999px;padding:12px 22px;cursor:pointer;margin:18px 0 6px}
+.btn:focus-visible,.rec:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn.del{background:none;border:2px solid var(--c2);color:var(--ink)}
+.rec{display:block;width:100%;text-align:left;appearance:none;border:0;background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:1.1rem;padding:16px 18px;margin-top:10px;border-radius:16px 16px 16px 4px;cursor:pointer}
+.panel{background:var(--card);border-radius:22px;padding:20px 18px;margin-top:22px}
+label{display:block;font-weight:600;margin-bottom:14px}
+input,textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:400;color:var(--ink);background:var(--bg);border:2px solid var(--muted);border-radius:12px;padding:10px 12px}
+textarea{resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row .btn{margin:0}
+#detail h2{font-size:1.2rem;margin:22px 0 6px}
+#detail ul,#detail ol{margin:0;padding-left:1.3em;max-width:60ch}
+#detail li{margin:4px 0}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <section id="menu">
+    <h1>Mijn recepten</h1>
+    <p class="sub">Alles wat ik zelf heb bedacht, op één plek. Kies een categorie.</p>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section id="cat" hidden>
+    <button class="back" id="back" type="button">Terug</button>
+    <h1 id="cat-title"></h1>
+    <div id="list"></div>
+    <div id="detail" hidden></div>
+    <div id="form" class="panel" hidden>
+      <label>Naam van het recept<input id="f-t" maxlength="80"></label>
+      <label>Ingrediënten (één per regel)<textarea id="f-i" rows="6"></textarea></label>
+      <label>Bereiding (één stap per regel)<textarea id="f-s" rows="6"></textarea></label>
+      <div class="row"><button class="btn" id="f-save" type="button">Recept opslaan</button><button class="back" id="f-cancel" type="button">Annuleren</button></div>
+    </div>
+  </section>
+</main>
+<script>
+var CATS=[
+ {id:"ontbijt",n:"Ontbijt",e:"🍳",c:"t1"},
+ {id:"lunch",n:"Lunch",e:"🥪",c:"t3"},
+ {id:"voorgerecht",n:"Voorgerecht",e:"🥗",c:"t2"},
+ {id:"hoofdgerecht",n:"Hoofdgerecht",e:"🍝",c:"t4"},
+ {id:"bijgerecht",n:"Bijgerecht",e:"🥔",c:"t1"},
+ {id:"nagerecht",n:"Nagerecht",e:"🍰",c:"t2"},
+ {id:"snacks",n:"Snacks",e:"🥨",c:"t3"},
+ {id:"drankjes",n:"Drankjes",e:"🍹",c:"t4"}
+];
+var recipes=[],cur=null,col=null,editing=null,mode="list",LS="mijn-recepten-v1";
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function $(i){return document.getElementById(i)}
+function lines(v){return v.split("\n").map(function(s){return s.trim()}).filter(Boolean)}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(recipes))}catch(e){}}
+function show(m){mode=m;["list","detail","form"].forEach(function(k){$(k).hidden=k!==m});window.scrollTo(0,0)}
+function updateCounts(){CATS.forEach(function(c){var n=recipes.filter(function(r){return r.c===c.id}).length;var k=document.querySelector('[data-k="'+c.id+'"]');if(k)k.textContent=n===1?"1 recept":n+" recepten"})}
+function refresh(){updateCounts();if(cur&&mode==="list")renderList()}
+function renderList(){var L=$("list");L.textContent="";
+  var mine=recipes.filter(function(r){return cur&&r.c===cur.id}).sort(function(a,b){return a.t.localeCompare(b.t)});
+  var nb=el("button","btn","Nieuw recept");nb.type="button";nb.onclick=function(){openForm(null)};L.appendChild(nb);
+  if(!mine.length){var e=el("div","empty");e.appendChild(el("p","big",cur.e));e.appendChild(el("strong",null,"Nog geen recepten"));e.appendChild(el("p",null,"Tik op Nieuw recept om je eerste gerecht toe te voegen."));L.appendChild(e)}
+  mine.forEach(function(r){var b=el("button","rec",r.t);b.type="button";b.onclick=function(){openDetail(r)};L.appendChild(b)});
+  show("list")}
+function openDetail(r){var D=$("detail");D.textContent="";D.appendChild(el("h2",null,r.t));
+  D.appendChild(el("h2",null,"Ingrediënten"));var u=el("ul");(r.i||[]).forEach(function(x){u.appendChild(el("li",null,x))});D.appendChild(u);
+  D.appendChild(el("h2",null,"Bereiding"));var o=el("ol");(r.s||[]).forEach(function(x){o.appendChild(el("li",null,x))});D.appendChild(o);
+  var row=el("div","row");row.style.marginTop="22px";
+  var e=el("button","btn","Bewerken");e.type="button";e.onclick=function(){openForm(r)};
+  var d=el("button","btn del","Verwijderen");d.type="button";var sure=false;
+  d.onclick=function(){if(!sure){sure=true;d.textContent="Zeker weten? Tik nog eens";return}removeRecipe(r).then(renderList)};
+  row.appendChild(e);row.appendChild(d);D.appendChild(row);show("detail")}
+function openForm(r){editing=r;$("f-t").value=r?r.t:"";$("f-i").value=r?(r.i||[]).join("\n"):"";$("f-s").value=r?(r.s||[]).join("\n"):"";show("form");$("f-t").focus()}
+function removeRecipe(r){if(col)return col.doc(r.id).delete();recipes=recipes.filter(function(x){return x.id!==r.id});saveLocal();refresh();return Promise.resolve()}
+function persist(d){if(col)return(editing?col.doc(editing.id):col.doc()).set(d);
+  var id=editing?editing.id:String(Date.now());recipes=recipes.filter(function(x){return x.id!==id});recipes.push({id:id,t:d.t,c:d.c,i:d.i,s:d.s});saveLocal();refresh();return Promise.resolve()}
+$("f-save").addEventListener("click",function(){var t=$("f-t").value.trim();if(!t){$("f-t").focus();return}
+  persist({t:t,c:cur.id,i:lines($("f-i").value),s:lines($("f-s").value)}).then(renderList,function(){})});
+$("f-cancel").addEventListener("click",renderList);
+var grid=document.getElementById("grid");
+CATS.forEach(function(c){
+  var b=document.createElement("button");
+  b.type="button";b.className="tile "+c.c;
+  b.innerHTML='<span class="e">'+c.e+'</span><span><span class="n">'+c.n+'</span><br><span class="k" data-k="'+c.id+'">0 recepten</span></span>';
+  b.addEventListener("click",function(){location.hash=c.id;});
+  grid.appendChild(b);
+});
+document.getElementById("back").addEventListener("click",function(){if(mode==="list")location.hash="";else renderList()});
+function route(){
+  var id=location.hash.replace("#",""),c=CATS.filter(function(x){return x.id===id})[0];
+  document.getElementById("menu").hidden=!!c;
+  document.getElementById("cat").hidden=!c;
+  cur=c||null;if(c){document.getElementById("cat-title").textContent=c.n;renderList();}else{updateCounts();}
+  window.scrollTo(0,0);
+}
+try{recipes=JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){recipes=[]}
+window.addEventListener("hashchange",route);route();updateCounts();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
