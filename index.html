@@ -124,6 +124,12 @@ textarea{resize:vertical}
     <div class="grid" id="grid"></div>
     <div id="foot">
       <button class="link" id="auth" type="button">Inloggen</button>
+      <div id="adm" hidden>
+        <button class="link" id="bk-dl" type="button">Back-up downloaden</button>
+        <button class="link" id="bk-up" type="button">Back-up terugzetten</button>
+        <input id="bk-file" type="file" accept="application/json,.json" hidden>
+        <p class="meta" id="bk-info"></p>
+      </div>
     </div>
     <div id="login" class="panel" hidden>
       <label>E-mailadres<input id="l-e" type="email" autocomplete="username"></label>
@@ -432,7 +438,37 @@ function load(){return sb.from("recipes").select("*").order("title").then(functi
   recipes=r.data.map(function(x){return{id:x.id,t:x.title,c:x.category,i:x.ingredients||[],s:x.steps||[],sv:x.servings||null,mn:x.minutes||null}});
   loaded=true;try{localStorage.setItem(LS,JSON.stringify(recipes))}catch(e){}
   Object.keys(favs).forEach(function(id){if(!recById(id))delete favs[id]});saveFavs();render()})}
-function setAuth(s){session=s;$("auth").textContent=s?"Uitloggen":"Inloggen";render()}
+function setAuth(s){session=s;$("auth").textContent=s?"Uitloggen":"Inloggen";$("adm").hidden=!s;if(s)backupInfo();render()}
+
+/* ---------- back-up (alleen voor de eigenaar) ---------- */
+var BK="mijn-recepten-backup";
+function backupInfo(){var d=null;try{d=localStorage.getItem(BK)}catch(e){}
+  $("bk-info").textContent=d?"Laatste back-up: "+new Date(+d).toLocaleDateString("nl-BE",{day:"numeric",month:"long",year:"numeric"}):"Nog geen back-up gemaakt op dit apparaat"}
+function posInt(v){var n=parseInt(v,10);return n>0&&n<10000?n:null}
+function strArr(a){return Array.isArray(a)?a.map(function(x){return String(x).trim()}).filter(Boolean).slice(0,200):[]}
+$("bk-dl").addEventListener("click",function(){
+  if(!loaded||!recipes.length){note("Er zijn nog geen recepten om op te slaan");return}
+  var data={app:"mijn-recepten",versie:1,gemaakt:new Date().toISOString(),recepten:recipes.map(function(r){return{categorie:r.c,titel:r.t,porties:r.sv,minuten:r.mn,ingredienten:r.i,stappen:r.s}})};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="recepten-back-up-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+  try{localStorage.setItem(BK,String(Date.now()))}catch(e){}backupInfo();
+  note(recipes.length+" recepten opgeslagen in je downloads")});
+$("bk-up").addEventListener("click",function(){$("bk-file").click()});
+$("bk-file").addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";if(!f)return;
+  if(f.size>5000000){note("Dit bestand is te groot voor een back-up");return}
+  var rd=new FileReader();rd.onerror=function(){note("Het bestand kon niet worden gelezen")};
+  rd.onload=function(){var d;try{d=JSON.parse(rd.result)}catch(e){note("Dit is geen geldige back-up");return}
+    if(!d||d.app!=="mijn-recepten"||!Array.isArray(d.recepten)){note("Dit is geen back-up van deze app");return}
+    var have={};recipes.forEach(function(r){have[r.c+"|"+norm(r.t)]=1});var rows=[];
+    d.recepten.slice(0,1000).forEach(function(x){if(!x||!x.titel||!catById(x.categorie))return;
+      var k=x.categorie+"|"+norm(x.titel);if(have[k])return;have[k]=1;
+      rows.push({title:String(x.titel).trim().slice(0,80),category:x.categorie,ingredients:strArr(x.ingredienten),steps:strArr(x.stappen),servings:posInt(x.porties),minutes:posInt(x.minuten)})});
+    if(!rows.length){note("Niets toe te voegen: alle recepten staan er al");return}
+    if(!window.confirm(rows.length+" recepten toevoegen uit deze back-up? Recepten die er al staan blijven ongemoeid."))return;
+    sb.from("recipes").insert(rows).then(function(x){if(x.error)throw x.error;return load()})
+      .then(function(){note(rows.length+" recepten teruggezet")},function(e){note(e.message||"Terugzetten mislukt")})};
+  rd.readAsText(f)});
 $("auth").addEventListener("click",function(){if(session){sb.auth.signOut()}else{$("login").hidden=false;$("l-e").focus()}});
 $("l-cancel").addEventListener("click",function(){$("login").hidden=true});
 $("l-go").addEventListener("click",function(){sb.auth.signInWithPassword({email:$("l-e").value.trim(),password:$("l-p").value}).then(function(r){
