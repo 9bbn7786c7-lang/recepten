@@ -1,6 +1,6 @@
 {
-  "name": "Mijn recepten",
-  "short_name": "Recepten",
+  "name": "Kookboek",
+  "short_name": "Kookboek",
   "lang": "nl",
   "start_url": "./",
   "scope": "./",
