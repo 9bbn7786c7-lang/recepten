@@ -39,15 +39,17 @@ html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
   font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
 main{max-width:760px;margin:0 auto;padding:28px 18px 48px}
-h1{font-size:clamp(2.4rem,9vw,4rem);font-weight:800;line-height:1;margin:12px 0 10px;letter-spacing:-.02em}
-.sub{color:var(--muted);margin:0 0 28px;max-width:44ch}
+h1{font-size:clamp(2rem,8vw,3rem);font-weight:800;line-height:1.05;margin:12px 0 10px;letter-spacing:-.02em}
+.head{display:flex;align-items:center;gap:14px;margin:6px 0 10px}
+.head h1{margin:0}
+.logo{width:56px;height:56px;border-radius:14px;flex:none}
+.sub{color:var(--muted);margin:0 0 20px;max-width:44ch}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
 .tile{appearance:none;border:0;cursor:pointer;text-align:left;font:inherit;color:var(--on);
   border-radius:22px 22px 22px 6px;padding:18px 16px;min-height:132px;display:flex;flex-direction:column;
   justify-content:space-between;transition:transform .15s}
 .tile:hover{transform:translateY(-3px) rotate(-.6deg)}
-.tile:focus-visible,.back:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .tile .e{font-size:2.2rem;line-height:1}
 .tile .n{font-weight:800;font-size:1.15rem}
 .tile .k{font-size:.85rem;opacity:.8}
@@ -58,49 +60,77 @@ h1{font-size:clamp(2.4rem,9vw,4rem);font-weight:800;line-height:1;margin:12px 0 
 .empty p{margin:6px 0 0;color:var(--muted)}
 .big{font-size:3rem;margin:0}
 .btn{appearance:none;border:0;background:var(--c1);color:var(--on);font:inherit;font-weight:800;border-radius:999px;padding:12px 22px;cursor:pointer;margin:18px 0 6px}
-.btn:focus-visible,.rec:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn.alt{background:none;border:2px solid var(--ink);color:var(--ink)}
 .btn.del{background:none;border:2px solid var(--c2);color:var(--ink)}
+.btn:focus-visible,.back:focus-visible,.tile:focus-visible,.rec:focus-visible,.round:focus-visible,.chk:focus-visible,.link:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .rec{display:block;width:100%;text-align:left;appearance:none;border:0;background:var(--card);color:var(--ink);font:inherit;font-weight:600;font-size:1.1rem;padding:16px 18px;margin-top:10px;border-radius:16px 16px 16px 4px;cursor:pointer}
+.k2{display:block;font-weight:400;font-size:.85rem;color:var(--muted)}
 .panel{background:var(--card);border-radius:22px;padding:20px 18px;margin-top:22px}
 label{display:block;font-weight:600;margin-bottom:14px}
 input,textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:400;color:var(--ink);background:var(--bg);border:2px solid var(--muted);border-radius:12px;padding:10px 12px}
+.search{margin:0 0 22px;margin-top:0}
 textarea{resize:vertical}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row .btn{margin:0}
-#detail h2{font-size:1.2rem;margin:22px 0 6px}
+.dtitle{margin:18px 0 6px}
+.meta{color:var(--muted);margin:0 0 12px}
+.round{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:none;color:var(--ink);font:inherit;font-size:1.4rem;font-weight:800;cursor:pointer;line-height:1;padding:0}
+.sv{font-weight:600;min-width:8ch;text-align:center}
+#detail h2,#cook h2{font-size:1.2rem;margin:22px 0 6px}
 #detail ul,#detail ol{margin:0;padding-left:1.3em;max-width:60ch}
 #detail li{margin:4px 0}
+#cook{font-size:1.2rem}
+.chk{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;appearance:none;border:0;background:var(--card);color:var(--ink);font:inherit;font-size:1.3rem;line-height:1.4;padding:14px 16px;margin-top:10px;border-radius:16px 16px 16px 4px;cursor:pointer;min-height:56px}
+.chk[aria-pressed="true"]{opacity:.45;text-decoration:line-through}
+.mark{flex:none;font-weight:800;color:var(--muted);min-width:1.4em}
 .note{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:600;z-index:5}
-#authbar{margin:-12px 0 18px}
+#foot{margin-top:36px;text-align:center}
+.link{appearance:none;background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer;padding:10px 6px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
+@media print{
+  body{background:#fff;color:#000}
+  .noprint,.note,#foot,.back{display:none!important}
+  main{padding:0;max-width:none}
+  .dtitle{margin-top:0}
+}
 </style>
 </head>
 <body>
 <main>
   <section id="menu">
-    <h1>Mijn recepten</h1>
-    <p class="sub">Alles wat ik zelf heb bedacht, op één plek. Kies een categorie.</p>
-    <div class="row" id="authbar"><button class="back" id="auth" type="button">Inloggen</button></div>
+    <div class="head"><img class="logo" src="icon-192.png" alt="" width="56" height="56"><h1>Mijn recepten</h1></div>
+    <p class="sub">Alles wat ik zelf heb bedacht, op één plek.</p>
+    <input id="q" class="search" type="search" placeholder="Zoek op naam of ingrediënt" aria-label="Zoeken in recepten" autocomplete="off">
+    <div id="results" hidden></div>
+    <div class="grid" id="grid"></div>
+    <div id="foot">
+      <button class="link" id="auth" type="button">Inloggen</button>
+    </div>
     <div id="login" class="panel" hidden>
       <label>E-mailadres<input id="l-e" type="email" autocomplete="username"></label>
       <label>Wachtwoord<input id="l-p" type="password" autocomplete="current-password"></label>
       <div class="row"><button class="btn" id="l-go" type="button">Inloggen</button><button class="back" id="l-cancel" type="button">Annuleren</button></div>
     </div>
-    <div class="grid" id="grid"></div>
   </section>
   <section id="cat" hidden>
-    <button class="back" id="back" type="button">Terug</button>
+    <button class="back noprint" id="back" type="button">Terug</button>
     <h1 id="cat-title"></h1>
     <div id="list"></div>
     <div id="detail" hidden></div>
     <div id="form" class="panel" hidden>
       <label>Naam van het recept<input id="f-t" maxlength="80"></label>
-      <label>Ingrediënten (één per regel)<textarea id="f-i" rows="6"></textarea></label>
-      <label>Bereiding (één stap per regel)<textarea id="f-s" rows="6"></textarea></label>
+      <div class="fields">
+        <label>Aantal personen<input id="f-sv" type="number" min="1" max="99" inputmode="numeric"></label>
+        <label>Bereidingstijd (minuten)<input id="f-mn" type="number" min="1" max="9999" inputmode="numeric"></label>
+      </div>
+      <label>Ingrediënten (één per regel, begin met de hoeveelheid, bijvoorbeeld "200 g bloem")<textarea id="f-i" rows="7"></textarea></label>
+      <label>Bereiding (één stap per regel)<textarea id="f-s" rows="7"></textarea></label>
       <div class="row"><button class="btn" id="f-save" type="button">Recept opslaan</button><button class="back" id="f-cancel" type="button">Annuleren</button></div>
     </div>
   </section>
+  <section id="cook" hidden></section>
 </main>
 <div id="note" class="note" role="status" hidden></div>
 <script src="config.js"></script>
@@ -116,58 +146,187 @@ var CATS=[
  {id:"snacks",n:"Snacks",e:"🥨",c:"t3"},
  {id:"drankjes",n:"Drankjes",e:"🍹",c:"t4"}
 ];
-var sb=null,session=null,recipes=[],cur=null,col=null,editing=null,mode="list",LS="mijn-recepten-v1";
+var sb=null,session=null,recipes=[],loaded=false,formOpen=false,editing=null,LS="mijn-recepten-v1";
+var view={id:null,serv:null},doneI={},doneS={},wl=null,wlBusy=false;
+
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function $(i){return document.getElementById(i)}
 function lines(v){return v.split("\n").map(function(s){return s.trim()}).filter(Boolean)}
-function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(recipes))}catch(e){}}
-function show(m){mode=m;["list","detail","form"].forEach(function(k){$(k).hidden=k!==m});window.scrollTo(0,0)}
+function norm(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase()}
+function catById(id){return CATS.filter(function(x){return x.id===id})[0]||null}
+function recById(id){return recipes.filter(function(x){return x.id===id})[0]||null}
+function note(t){var n=$("note");n.textContent=t;n.hidden=false;clearTimeout(note.t);note.t=setTimeout(function(){n.hidden=true},5000)}
+function show(m){["list","detail","form"].forEach(function(k){$(k).hidden=k!==m})}
+function parts(){return location.hash.replace("#","").split("/")}
+
+/* ---------- hoeveelheden omrekenen ---------- */
+var UF={"½":0.5,"¼":0.25,"¾":0.75,"⅓":1/3,"⅔":2/3};
+var NUM="(?:\\d+\\s+\\d+\\/\\d+|\\d+\\s*[½¼¾⅓⅔]|\\d+\\/\\d+|\\d+(?:[.,]\\d+)?|[½¼¾⅓⅔])";
+var LINE=new RegExp("^(\\s*)("+NUM+")(?:(\\s*[-–]\\s*)("+NUM+"))?(?![\\d\\/])([\\s\\S]*)$");
+function toNum(s){s=s.trim();var m;
+  if((m=s.match(/^(\d+)\s+(\d+)\/(\d+)$/)))return +m[1]+ +m[2]/+m[3];
+  if((m=s.match(/^(\d+)\/(\d+)$/)))return +m[1]/+m[2];
+  if((m=s.match(/^(\d+)\s*([½¼¾⅓⅔])$/)))return +m[1]+UF[m[2]];
+  if(UF[s]!==undefined)return UF[s];
+  return parseFloat(s.replace(",","."))}
+function fmt(n){
+  if(n>=10)return String(Math.round(n));
+  var w=Math.floor(n),f=n-w,best=null,d=1,i,F=[[0,""],[0.25,"¼"],[1/3,"⅓"],[0.5,"½"],[2/3,"⅔"],[0.75,"¾"],[1,"+"]];
+  for(i=0;i<F.length;i++){var x=Math.abs(f-F[i][0]);if(x<d){d=x;best=F[i]}}
+  if(d<0.05){if(best[1]==="+")return String(w+1);return (w?String(w):"")+best[1]||String(w)}
+  return String(Math.round(n*10)/10).replace(".",",")}
+function scaleLine(t,f){
+  if(!f||Math.abs(f-1)<1e-9)return t;
+  var m=t.match(LINE);if(!m)return t;
+  var a=toNum(m[2]);if(!isFinite(a)||a<=0)return t;
+  var out=m[1]+fmt(a*f);
+  if(m[4]){var b=toNum(m[4]);if(isFinite(b)&&b>0)out+=m[3]+fmt(b*f);else return t}
+  return out+m[5]}
+function fmtMin(m){if(m<60)return m+" min";var h=Math.floor(m/60),r=m%60;return h+" u"+(r?" "+r+" min":"")}
+function personen(n){return n===1?"1 persoon":n+" personen"}
+function factor(r){return r.sv&&view.serv?view.serv/r.sv:1}
+function initView(r){if(view.id!==r.id){view.id=r.id;view.serv=r.sv||null}}
+
+/* ---------- zoeken ---------- */
+function renderSearch(){
+  var q=norm($("q").value).trim(),R=$("results"),G=$("grid");
+  if(!q){R.hidden=true;G.hidden=false;return}
+  var words=q.split(/\s+/);
+  var hits=recipes.filter(function(r){var h=norm(r.t+" "+(r.i||[]).join(" "));return words.every(function(w){return h.indexOf(w)>-1})})
+    .sort(function(a,b){return a.t.localeCompare(b.t)});
+  R.textContent="";G.hidden=true;R.hidden=false;
+  if(!hits.length){var e=el("div","empty");e.appendChild(el("strong",null,"Niets gevonden"));e.appendChild(el("p",null,"Probeer een ander woord of een deel van de naam."));R.appendChild(e);return}
+  hits.forEach(function(r){var c=catById(r.c)||{e:"🍽️",n:""};
+    var b=el("button","rec");b.type="button";
+    b.appendChild(el("span",null,c.e+" "+r.t));b.appendChild(el("span","k2",c.n));
+    b.onclick=function(){location.hash="#"+r.c+"/"+r.id};R.appendChild(b)})}
+$("q").addEventListener("input",renderSearch);
+
+/* ---------- menu ---------- */
 function updateCounts(){CATS.forEach(function(c){var n=recipes.filter(function(r){return r.c===c.id}).length;var k=document.querySelector('[data-k="'+c.id+'"]');if(k)k.textContent=n===1?"1 recept":n+" recepten"})}
-function refresh(){updateCounts();if(cur&&mode==="list")renderList()}
-function renderList(){var L=$("list");L.textContent="";
-  var mine=recipes.filter(function(r){return cur&&r.c===cur.id}).sort(function(a,b){return a.t.localeCompare(b.t)});
-  var nb=el("button","btn","Nieuw recept");nb.type="button";nb.onclick=function(){openForm(null)};if(session)L.appendChild(nb);
-  if(!mine.length){var e=el("div","empty");e.appendChild(el("p","big",cur.e));e.appendChild(el("strong",null,"Nog geen recepten"));e.appendChild(el("p",null,session?"Tik op Nieuw recept om je eerste gerecht toe te voegen.":"Hier komen binnenkort recepten."));L.appendChild(e)}
-  mine.forEach(function(r){var b=el("button","rec",r.t);b.type="button";b.onclick=function(){openDetail(r)};L.appendChild(b)});
-  show("list")}
-function openDetail(r){var D=$("detail");D.textContent="";D.appendChild(el("h2",null,r.t));
-  D.appendChild(el("h2",null,"Ingrediënten"));var u=el("ul");(r.i||[]).forEach(function(x){u.appendChild(el("li",null,x))});D.appendChild(u);
-  D.appendChild(el("h2",null,"Bereiding"));var o=el("ol");(r.s||[]).forEach(function(x){o.appendChild(el("li",null,x))});D.appendChild(o);
-  var row=el("div","row");row.style.marginTop="22px";
-  var e=el("button","btn","Bewerken");e.type="button";e.onclick=function(){openForm(r)};
-  var d=el("button","btn del","Verwijderen");d.type="button";var sure=false;
-  d.onclick=function(){if(!sure){sure=true;d.textContent="Zeker weten? Tik nog eens";return}removeRecipe(r).then(renderList,function(e){note(e.message||"Verwijderen mislukt")})};
-  if(session){row.appendChild(e);row.appendChild(d);D.appendChild(row)}show("detail")}
-function openForm(r){editing=r;$("f-t").value=r?r.t:"";$("f-i").value=r?(r.i||[]).join("\n"):"";$("f-s").value=r?(r.s||[]).join("\n"):"";show("form");$("f-t").focus()}
-function removeRecipe(r){return sb.from("recipes").delete().eq("id",r.id).then(function(x){if(x.error)throw x.error;return load()})}
-function persist(d){var row={title:d.t,category:d.c,ingredients:d.i,steps:d.s};
-  var q=editing?sb.from("recipes").update(row).eq("id",editing.id):sb.from("recipes").insert(row);
-  return q.then(function(x){if(x.error)throw x.error;return load()})}
-$("f-save").addEventListener("click",function(){var t=$("f-t").value.trim();if(!t){$("f-t").focus();return}
-  persist({t:t,c:cur.id,i:lines($("f-i").value),s:lines($("f-s").value)}).then(renderList,function(e){note(e.message||"Opslaan mislukt")})});
-$("f-cancel").addEventListener("click",renderList);
-var grid=document.getElementById("grid");
 CATS.forEach(function(c){
   var b=document.createElement("button");
   b.type="button";b.className="tile "+c.c;
   b.innerHTML='<span class="e">'+c.e+'</span><span><span class="n">'+c.n+'</span><br><span class="k" data-k="'+c.id+'">0 recepten</span></span>';
-  b.addEventListener("click",function(){location.hash=c.id;});
-  grid.appendChild(b);
-});
-document.getElementById("back").addEventListener("click",function(){if(mode==="list")location.hash="";else renderList()});
-function route(){
-  var id=location.hash.replace("#",""),c=CATS.filter(function(x){return x.id===id})[0];
-  document.getElementById("menu").hidden=!!c;
-  document.getElementById("cat").hidden=!c;
-  cur=c||null;if(c){document.getElementById("cat-title").textContent=c.n;renderList();}else{updateCounts();}
-  window.scrollTo(0,0);
-}
-try{recipes=JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){recipes=[]}
-function note(t){var n=$("note");n.textContent=t;n.hidden=false;clearTimeout(note.t);note.t=setTimeout(function(){n.hidden=true},5000)}
+  b.addEventListener("click",function(){location.hash=c.id});
+  $("grid").appendChild(b)});
+
+/* ---------- lijst ---------- */
+function renderList(c){var L=$("list");L.textContent="";
+  $("cat-title").hidden=false;
+  var mine=recipes.filter(function(r){return r.c===c.id}).sort(function(a,b){return a.t.localeCompare(b.t)});
+  if(session){var nb=el("button","btn","Nieuw recept");nb.type="button";nb.onclick=function(){openForm(null)};L.appendChild(nb)}
+  if(!mine.length){var e=el("div","empty");e.appendChild(el("p","big",c.e));e.appendChild(el("strong",null,"Nog geen recepten"));e.appendChild(el("p",null,session?"Tik op Nieuw recept om je eerste gerecht toe te voegen.":"Hier komen binnenkort recepten."));L.appendChild(e)}
+  mine.forEach(function(r){var b=el("button","rec");b.type="button";b.appendChild(el("span",null,r.t));
+    var sub=[];if(r.mn)sub.push(fmtMin(r.mn));if(r.sv)sub.push(personen(r.sv));
+    if(sub.length)b.appendChild(el("span","k2",sub.join(" · ")));
+    b.onclick=function(){location.hash="#"+c.id+"/"+r.id};L.appendChild(b)});
+  show("list")}
+
+/* ---------- recept ---------- */
+function shareRec(c,r){
+  var url=location.origin+location.pathname+"#"+c.id+"/"+r.id;
+  if(navigator.share){navigator.share({title:r.t,url:url}).catch(function(){});return}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){note("Link gekopieerd")},function(){note(url)})}
+  else note(url)}
+function renderDetail(c,r){
+  initView(r);$("cat-title").hidden=true;
+  var D=$("detail");D.textContent="";
+  D.appendChild(el("h1","dtitle",r.t));
+  if(r.mn)D.appendChild(el("p","meta","Bereidingstijd: "+fmtMin(r.mn)));
+  if(r.sv){
+    var st=el("div","row");st.style.margin="8px 0 4px";
+    var mi=el("button","round noprint","−");mi.type="button";mi.setAttribute("aria-label","Een persoon minder");
+    var sv=el("span","sv",personen(view.serv));sv.setAttribute("aria-live","polite");
+    var pl=el("button","round noprint","+");pl.type="button";pl.setAttribute("aria-label","Een persoon meer");
+    mi.onclick=function(){if(view.serv>1){view.serv--;renderDetail(c,r)}};
+    pl.onclick=function(){if(view.serv<99){view.serv++;renderDetail(c,r)}};
+    st.appendChild(mi);st.appendChild(sv);st.appendChild(pl);D.appendChild(st)}
+  var act=el("div","row noprint");act.style.margin="14px 0 0";
+  var ck=el("button","btn","Kookmodus");ck.type="button";ck.onclick=function(){location.hash="#"+c.id+"/"+r.id+"/koken"};
+  var sh=el("button","btn alt","Delen");sh.type="button";sh.onclick=function(){shareRec(c,r)};
+  var pr=el("button","btn alt","Printen");pr.type="button";pr.onclick=function(){window.print()};
+  act.appendChild(ck);act.appendChild(sh);act.appendChild(pr);D.appendChild(act);
+  var f=factor(r);
+  D.appendChild(el("h2",null,"Ingrediënten"));
+  var u=el("ul");(r.i||[]).forEach(function(x){u.appendChild(el("li",null,scaleLine(x,f)))});D.appendChild(u);
+  D.appendChild(el("h2",null,"Bereiding"));
+  var o=el("ol");(r.s||[]).forEach(function(x){o.appendChild(el("li",null,x))});D.appendChild(o);
+  if(session){
+    var row=el("div","row noprint");row.style.marginTop="26px";
+    var e=el("button","btn alt","Bewerken");e.type="button";e.onclick=function(){openForm(r)};
+    var d=el("button","btn del","Verwijderen");d.type="button";var sure=false;
+    d.onclick=function(){if(!sure){sure=true;d.textContent="Zeker weten? Tik nog eens";return}
+      removeRecipe(r).then(function(){location.hash="#"+c.id},function(er){note(er.message||"Verwijderen mislukt")})};
+    row.appendChild(e);row.appendChild(d);D.appendChild(row)}
+  show("detail")}
+function renderMessage(t,s){$("cat-title").hidden=true;var D=$("detail");D.textContent="";
+  var e=el("div","empty");e.appendChild(el("strong",null,t));if(s)e.appendChild(el("p",null,s));D.appendChild(e);show("detail")}
+
+/* ---------- kookmodus ---------- */
+function renderCook(c,r){
+  initView(r);var f=factor(r),K=$("cook");K.textContent="";
+  var stop=el("button","btn alt","Stop met koken");stop.type="button";stop.onclick=function(){location.hash="#"+c.id+"/"+r.id};
+  K.appendChild(stop);
+  K.appendChild(el("h1","dtitle",r.t));
+  if(r.sv)K.appendChild(el("p","meta","Voor "+personen(view.serv)));
+  K.appendChild(el("h2",null,"Ingrediënten"));
+  (r.i||[]).forEach(function(x,i){var key=r.id+":"+i;
+    var b=el("button","chk");b.type="button";var mk=el("span","mark",doneI[key]?"☑":"☐");
+    b.appendChild(mk);b.appendChild(el("span",null,scaleLine(x,f)));b.setAttribute("aria-pressed",doneI[key]?"true":"false");
+    b.onclick=function(){doneI[key]=!doneI[key];mk.textContent=doneI[key]?"☑":"☐";b.setAttribute("aria-pressed",doneI[key]?"true":"false")};
+    K.appendChild(b)});
+  K.appendChild(el("h2",null,"Bereiding"));
+  (r.s||[]).forEach(function(x,i){var key=r.id+":"+i;
+    var b=el("button","chk");b.type="button";b.appendChild(el("span","mark",String(i+1)));b.appendChild(el("span",null,x));
+    b.setAttribute("aria-pressed",doneS[key]?"true":"false");
+    b.onclick=function(){doneS[key]=!doneS[key];b.setAttribute("aria-pressed",doneS[key]?"true":"false")};
+    K.appendChild(b)})}
+function setWake(on){
+  if(!navigator.wakeLock||wlBusy)return;
+  if(on&&!wl){wlBusy=true;navigator.wakeLock.request("screen").then(function(l){wl=l;l.addEventListener("release",function(){wl=null})}).catch(function(){}).then(function(){wlBusy=false})}
+  else if(!on&&wl){var l=wl;wl=null;l.release().catch(function(){})}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&!$("cook").hidden)setWake(true)});
+
+/* ---------- formulier ---------- */
+function openForm(r){editing=r;formOpen=true;
+  $("f-t").value=r?r.t:"";$("f-sv").value=r&&r.sv?r.sv:"";$("f-mn").value=r&&r.mn?r.mn:"";
+  $("f-i").value=r?(r.i||[]).join("\n"):"";$("f-s").value=r?(r.s||[]).join("\n"):"";
+  $("cat-title").hidden=false;show("form");window.scrollTo(0,0);$("f-t").focus()}
+function intOrNull(v){var n=parseInt(v,10);return n>0?n:null}
+function removeRecipe(r){return sb.from("recipes").delete().eq("id",r.id).then(function(x){if(x.error)throw x.error;return load()})}
+function persist(d){
+  var row={title:d.t,category:d.c,ingredients:d.i,steps:d.s,servings:d.sv,minutes:d.mn};
+  var q=editing?sb.from("recipes").update(row).eq("id",editing.id):sb.from("recipes").insert(row);
+  return q.then(function(x){if(x.error)throw x.error;return load()})}
+$("f-save").addEventListener("click",function(){var t=$("f-t").value.trim();if(!t){$("f-t").focus();return}
+  var c=catById(parts()[0]);if(!c)return;
+  persist({t:t,c:c.id,sv:intOrNull($("f-sv").value),mn:intOrNull($("f-mn").value),i:lines($("f-i").value),s:lines($("f-s").value)})
+    .then(function(){formOpen=false;view.id=null;render();window.scrollTo(0,0)},function(e){note(e.message||"Opslaan mislukt")})});
+$("f-cancel").addEventListener("click",function(){formOpen=false;render();window.scrollTo(0,0)});
+$("back").addEventListener("click",function(){
+  if(formOpen){formOpen=false;render();window.scrollTo(0,0);return}
+  var p=parts();location.hash=p[1]?"#"+p[0]:""});
+
+/* ---------- routing ---------- */
+function render(){
+  var p=parts(),c=catById(p[0]),r=c&&p[1]?recById(p[1]):null,cooking=!!(c&&p[1]&&p[2]==="koken"&&r);
+  $("menu").hidden=!!c;$("cat").hidden=!c||cooking;$("cook").hidden=!cooking;
+  if(!c){updateCounts();renderSearch();setWake(false);return}
+  $("cat-title").textContent=c.n;
+  if(formOpen){setWake(false);return}
+  if(!p[1]){renderList(c);setWake(false);return}
+  if(!r){renderMessage(loaded?"Recept niet gevonden":"Recept laden…",loaded?"Het is misschien verwijderd. Ga terug naar de lijst.":null);setWake(false);return}
+  if(cooking){renderCook(c,r);setWake(true);return}
+  renderDetail(c,r);setWake(false)}
+window.addEventListener("hashchange",function(){formOpen=false;render();window.scrollTo(0,0)});
+
+/* ---------- gegevens en inloggen ---------- */
+try{recipes=(JSON.parse(localStorage.getItem(LS)||"[]")||[]).map(function(x){return{id:x.id,t:x.t,c:x.c,i:x.i||[],s:x.s||[],sv:x.sv||null,mn:x.mn||null}})}catch(e){recipes=[]}
 function load(){return sb.from("recipes").select("*").order("title").then(function(r){if(r.error)throw r.error;
-  recipes=r.data.map(function(x){return{id:x.id,t:x.title,c:x.category,i:x.ingredients||[],s:x.steps||[]}});
-  try{localStorage.setItem(LS,JSON.stringify(recipes))}catch(e){}refresh()})}
-function setAuth(s){session=s;$("auth").textContent=s?"Uitloggen":"Inloggen";if(cur&&mode==="list")renderList()}
+  recipes=r.data.map(function(x){return{id:x.id,t:x.title,c:x.category,i:x.ingredients||[],s:x.steps||[],sv:x.servings||null,mn:x.minutes||null}});
+  loaded=true;try{localStorage.setItem(LS,JSON.stringify(recipes))}catch(e){}render()})}
+function setAuth(s){session=s;$("auth").textContent=s?"Uitloggen":"Inloggen";render()}
 $("auth").addEventListener("click",function(){if(session){sb.auth.signOut()}else{$("login").hidden=false;$("l-e").focus()}});
 $("l-cancel").addEventListener("click",function(){$("login").hidden=true});
 $("l-go").addEventListener("click",function(){sb.auth.signInWithPassword({email:$("l-e").value.trim(),password:$("l-p").value}).then(function(r){
@@ -175,9 +334,11 @@ $("l-go").addEventListener("click",function(){sb.auth.signInWithPassword({email:
 var cfg=window.CFG||{};
 if(window.supabase&&cfg.url&&cfg.key){sb=supabase.createClient(cfg.url,cfg.key);
   sb.auth.onAuthStateChange(function(ev,s){setAuth(s)});
-  load().catch(function(){note("Geen verbinding: laatst opgeslagen recepten worden getoond")})}
-else{$("authbar").hidden=true;note("Vul eerst config.js in")}
-window.addEventListener("hashchange",route);route();updateCounts();
+  load().catch(function(){loaded=true;render();note("Geen verbinding: laatst opgeslagen recepten worden getoond")})}
+else{$("foot").hidden=true;loaded=true;note("Vul eerst config.js in")}
+render();
+
+/* ---------- automatisch bijwerken ---------- */
 if("serviceWorker" in navigator){
   var hadCtl=!!navigator.serviceWorker.controller,reloaded=false;
   navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadCtl&&!reloaded){reloaded=true;location.reload()}});
