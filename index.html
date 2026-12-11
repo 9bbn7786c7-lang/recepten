@@ -103,6 +103,15 @@ textarea{resize:vertical}
 .note{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:600;z-index:5}
 #foot{margin-top:36px;text-align:center}
 #login h2{margin:0 0 14px;font-size:1.25rem}
+.fld{margin-bottom:14px}
+.fld label{margin-bottom:0}
+.pw{display:block;position:relative;margin-top:6px}
+.pw input{margin-top:0;padding-right:54px}
+.pwb{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:46px;height:44px;display:flex;align-items:center;justify-content:center;appearance:none;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:10px;padding:0}
+.pwb[aria-pressed="true"]{color:var(--ink)}
+.pwb .slash{display:none}
+.pwb[aria-pressed="true"] .slash{display:inline}
+.pwb:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 #who{margin:0}
 .link{appearance:none;background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer;padding:10px 6px}
 [hidden]{display:none!important}
@@ -137,7 +146,8 @@ textarea{resize:vertical}
     <div id="login" class="panel" hidden>
       <h2 id="l-title">Inloggen</h2>
       <label id="l-el">E-mailadres<input id="l-e" type="email" autocomplete="username"></label>
-      <label id="l-pl">Wachtwoord<input id="l-p" type="password" autocomplete="current-password"></label>
+      <div id="l-pl" class="fld"><label for="l-p" id="l-plt">Wachtwoord</label>
+        <span class="pw"><input id="l-p" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="pwb" id="l-eye" aria-pressed="false" aria-label="Wachtwoord tonen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></span></div>
       <div class="row"><button class="btn" id="l-go" type="button">Inloggen</button><button class="back" id="l-cancel" type="button">Annuleren</button></div>
       <p class="meta"><button class="link" id="l-switch" type="button"></button><br><button class="link" id="l-forgot" type="button">Wachtwoord vergeten?</button></p>
     </div>
@@ -514,16 +524,18 @@ $("bk-file").addEventListener("change",function(){var f=this.files&&this.files[0
       .then(function(){note(rows.length+" recepten teruggezet")},function(e){note(e.message||"Terugzetten mislukt")})};
   rd.readAsText(f)});
 var lmode="in";
-function setMode(m){lmode=m;
+function hidePw(){$("l-p").type="password";$("l-eye").setAttribute("aria-pressed","false")}
+function setMode(m){lmode=m;hidePw();
   var T={in:["Inloggen","Inloggen"],up:["Account maken","Account maken"],reset:["Wachtwoord vergeten","Stuur me een mail"],"new":["Nieuw wachtwoord kiezen","Wachtwoord opslaan"]};
   $("l-title").textContent=T[m][0];$("l-go").textContent=T[m][1];
   $("l-el").hidden=(m==="new");$("l-pl").hidden=(m==="reset");$("l-forgot").hidden=(m!=="in");$("l-switch").hidden=(m==="new");
   $("l-switch").textContent=m==="in"?"Nog geen account? Maak er een":"Heb je al een account? Log in";
   $("l-p").autocomplete=(m==="up"||m==="new")?"new-password":"current-password";
-  $("l-pl").firstChild.textContent=m==="new"?"Nieuw wachtwoord (minstens 8 tekens)":m==="up"?"Kies een wachtwoord (minstens 8 tekens)":"Wachtwoord"}
+  $("l-plt").textContent=m==="new"?"Nieuw wachtwoord (minstens 8 tekens)":m==="up"?"Kies een wachtwoord (minstens 8 tekens)":"Wachtwoord"}
 function openLogin(m){$("login").hidden=false;setMode(m);if($("login").scrollIntoView)$("login").scrollIntoView({block:"center"});(m==="new"?$("l-p"):$("l-e")).focus()}
 $("auth").addEventListener("click",function(){if(session){sb.auth.signOut()}else{openLogin("in")}});
-$("l-cancel").addEventListener("click",function(){$("login").hidden=true});
+$("l-cancel").addEventListener("click",function(){$("login").hidden=true;hidePw()});
+$("l-eye").addEventListener("click",function(){var show=$("l-p").type==="password";$("l-p").type=show?"text":"password";this.setAttribute("aria-pressed",show?"true":"false");$("l-p").focus()});
 $("l-switch").addEventListener("click",function(){setMode(lmode==="in"?"up":"in")});
 $("l-forgot").addEventListener("click",function(){setMode("reset")});
 function hereUrl(){return location.origin+location.pathname}
