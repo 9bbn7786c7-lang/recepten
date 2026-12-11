@@ -102,6 +102,8 @@ textarea{resize:vertical}
 .tstop{appearance:none;border:2px solid currentColor;background:none;color:inherit;font:inherit;font-weight:800;border-radius:999px;padding:8px 16px;cursor:pointer;min-height:44px}
 .note{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:600;z-index:5}
 #foot{margin-top:36px;text-align:center}
+#login h2{margin:0 0 14px;font-size:1.25rem}
+#who{margin:0}
 .link{appearance:none;background:none;border:0;color:var(--muted);font:inherit;text-decoration:underline;cursor:pointer;padding:10px 6px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:hover{transform:none}}
@@ -123,7 +125,8 @@ textarea{resize:vertical}
     <div id="results" hidden></div>
     <div class="grid" id="grid"></div>
     <div id="foot">
-      <button class="link" id="auth" type="button">Inloggen</button>
+      <button class="link" id="auth" type="button">Inloggen of account maken</button>
+      <p class="meta" id="who"></p>
       <div id="adm" hidden>
         <button class="link" id="bk-dl" type="button">Back-up downloaden</button>
         <button class="link" id="bk-up" type="button">Back-up terugzetten</button>
@@ -132,9 +135,11 @@ textarea{resize:vertical}
       </div>
     </div>
     <div id="login" class="panel" hidden>
-      <label>E-mailadres<input id="l-e" type="email" autocomplete="username"></label>
-      <label>Wachtwoord<input id="l-p" type="password" autocomplete="current-password"></label>
+      <h2 id="l-title">Inloggen</h2>
+      <label id="l-el">E-mailadres<input id="l-e" type="email" autocomplete="username"></label>
+      <label id="l-pl">Wachtwoord<input id="l-p" type="password" autocomplete="current-password"></label>
       <div class="row"><button class="btn" id="l-go" type="button">Inloggen</button><button class="back" id="l-cancel" type="button">Annuleren</button></div>
+      <p class="meta"><button class="link" id="l-switch" type="button"></button><br><button class="link" id="l-forgot" type="button">Wachtwoord vergeten?</button></p>
     </div>
   </section>
   <section id="cat" hidden>
@@ -169,16 +174,31 @@ var CATS=[
  {id:"snacks",n:"Snacks",e:"🥨",c:"t3"},
  {id:"drankjes",n:"Drankjes",e:"🍹",c:"t4"}
 ];
-var sb=null,session=null,recipes=[],loaded=false,formOpen=false,editing=null,LS="mijn-recepten-v1";
+var sb=null,session=null,owner=false,uid=null,recipesReady=Promise.resolve(),recipes=[],loaded=false,formOpen=false,editing=null,LS="mijn-recepten-v1";
 var view={id:null,serv:null},doneI={},doneS={},wl=null,wlBusy=false;
 var FAV={id:"favorieten",n:"Favorieten",e:"♥",c:"t2"};
 
 /* ---------- favorieten (alleen op dit apparaat) ---------- */
-var FK="mijn-recepten-fav",favs={};
-try{(JSON.parse(localStorage.getItem(FK)||"[]")||[]).forEach(function(i){favs[i]=1})}catch(e){}
+var FK="mijn-recepten-fav",FKU="mijn-recepten-fav-account";
+function readSet(k){var o={};try{(JSON.parse(localStorage.getItem(k)||"[]")||[]).forEach(function(i){o[i]=1})}catch(e){}return o}
+function writeSet(k,o){try{localStorage.setItem(k,JSON.stringify(Object.keys(o)))}catch(e){}}
+var favs=readSet(FK);
 function isFav(id){return !!favs[id]}
-function saveFavs(){try{localStorage.setItem(FK,JSON.stringify(Object.keys(favs)))}catch(e){}}
-function toggleFav(id){if(favs[id])delete favs[id];else favs[id]=1;saveFavs()}
+function saveFavs(){writeSet(session?FKU:FK,favs)}
+function toggleFav(id){var on=!favs[id];if(on)favs[id]=1;else delete favs[id];saveFavs();
+  if(!session)return;
+  var q=on?sb.from("favorites").insert({recipe_id:id}):sb.from("favorites").delete().eq("recipe_id",id);
+  q.then(function(x){if(x.error&&x.error.code!=="23505")throw x.error}).catch(function(){
+    if(on)delete favs[id];else favs[id]=1;saveFavs();render();note("Favoriet opslaan mislukt, probeer het opnieuw")})}
+function loadFavs(){if(!session)return Promise.resolve();
+  return sb.from("favorites").select("recipe_id").then(function(r){if(r.error)throw r.error;
+    var remote={};r.data.forEach(function(x){remote[x.recipe_id]=1});
+    var anon=readSet(FK),add=Object.keys(anon).filter(function(id){return !remote[id]&&recById(id)});
+    var p=add.length?sb.from("favorites").insert(add.map(function(id){return{recipe_id:id}})):Promise.resolve({});
+    return p.then(function(x){if(x&&x.error)throw x.error;add.forEach(function(id){remote[id]=1});
+      try{localStorage.removeItem(FK)}catch(e){}favs=remote;saveFavs();render();
+      if(add.length)note(add.length+(add.length===1?" favoriet":" favorieten")+" van dit apparaat staat nu bij je account")})
+  }).catch(function(){favs=readSet(FKU);render()})}
 function favRecipes(){return recipes.filter(function(r){return favs[r.id]}).sort(function(a,b){return a.t.localeCompare(b.t)})}
 function favBtn(r){var b=el("button","fav");b.type="button";var on=isFav(r.id);
   b.textContent=on?"♥":"♡";b.setAttribute("aria-pressed",on?"true":"false");
@@ -326,13 +346,17 @@ function updateCounts(){CATS.forEach(function(c){var n=recipes.filter(function(r
 function renderList(c){var L=$("list");L.textContent="";
   $("cat-title").hidden=false;
   var mine=recipes.filter(function(r){return r.c===c.id}).sort(function(a,b){return a.t.localeCompare(b.t)});
-  if(session){var nb=el("button","btn","Nieuw recept");nb.type="button";nb.onclick=function(){openForm(null)};L.appendChild(nb)}
-  if(!mine.length){var e=el("div","empty");e.appendChild(el("p","big",c.e));e.appendChild(el("strong",null,"Nog geen recepten"));e.appendChild(el("p",null,session?"Tik op Nieuw recept om je eerste gerecht toe te voegen.":"Hier komen binnenkort recepten."));L.appendChild(e)}
+  if(owner){var nb=el("button","btn","Nieuw recept");nb.type="button";nb.onclick=function(){openForm(null)};L.appendChild(nb)}
+  if(!mine.length){var e=el("div","empty");e.appendChild(el("p","big",c.e));e.appendChild(el("strong",null,"Nog geen recepten"));e.appendChild(el("p",null,owner?"Tik op Nieuw recept om je eerste gerecht toe te voegen.":"Hier komen binnenkort recepten."));L.appendChild(e)}
   mine.forEach(function(r){L.appendChild(recRow(r,false))});
   show("list")}
 function renderFavs(){var L=$("list");L.textContent="";$("cat-title").hidden=false;var f=favRecipes();
   if(!f.length){var e=el("div","empty");e.appendChild(el("p","big","♡"));e.appendChild(el("strong",null,"Nog geen favorieten"));
-    e.appendChild(el("p",null,"Tik op het hartje bij een recept om het hier terug te vinden. Je favorieten staan alleen op dit apparaat."));L.appendChild(e)}
+    e.appendChild(el("p",null,"Tik op het hartje bij een recept om het hier terug te vinden."));L.appendChild(e)}
+  if(!session){var h=el("div","panel");h.appendChild(el("strong",null,"Op al je apparaten?"));
+    h.appendChild(el("p","meta","Nu staan je favorieten alleen op dit apparaat. Met een gratis account zie je ze overal."));
+    var ab=el("button","btn","Account maken");ab.type="button";ab.onclick=function(){location.hash="";setTimeout(function(){openLogin("up")},60)};
+    h.appendChild(ab);L.appendChild(h)}
   f.forEach(function(r){L.appendChild(recRow(r,true))});show("list")}
 
 /* ---------- recept ---------- */
@@ -366,7 +390,7 @@ function renderDetail(c,r){
   var u=el("ul");(r.i||[]).forEach(function(x){u.appendChild(el("li",null,scaleLine(x,f)))});D.appendChild(u);
   D.appendChild(el("h2",null,"Bereiding"));
   var o=el("ol");(r.s||[]).forEach(function(x){o.appendChild(el("li",null,x))});D.appendChild(o);
-  if(session){
+  if(owner){
     var row=el("div","row noprint");row.style.marginTop="26px";
     var e=el("button","btn alt","Bewerken");e.type="button";e.onclick=function(){openForm(r)};
     var d=el("button","btn del","Verwijderen");d.type="button";var sure=false;
@@ -451,7 +475,14 @@ function load(){return sb.from("recipes").select("*").order("title").then(functi
   recipes=r.data.map(function(x){return{id:x.id,t:x.title,c:x.category,i:x.ingredients||[],s:x.steps||[],sv:x.servings||null,mn:x.minutes||null}});
   loaded=true;try{localStorage.setItem(LS,JSON.stringify(recipes))}catch(e){}
   Object.keys(favs).forEach(function(id){if(!recById(id))delete favs[id]});saveFavs();render()})}
-function setAuth(s){session=s;$("auth").textContent=s?"Uitloggen":"Inloggen";$("adm").hidden=!s;if(s)backupInfo();render()}
+function setAuth(s){session=s;
+  $("auth").textContent=s?"Uitloggen":"Inloggen of account maken";
+  $("who").textContent=s&&s.user&&s.user.email?"Ingelogd als "+s.user.email:"";
+  if(!s){owner=false;uid=null;favs=readSet(FK);try{localStorage.removeItem(FKU)}catch(e){}$("adm").hidden=true;render();return}
+  var u=(s.user&&s.user.id)||"x";if(u===uid){render();return}
+  uid=u;owner=false;$("adm").hidden=true;render();
+  sb.rpc("is_owner").then(function(r){if(uid===u){owner=r&&r.data===true;$("adm").hidden=!owner;if(owner)backupInfo();render()}},function(){});
+  recipesReady.then(loadFavs)}
 
 /* ---------- back-up (alleen voor de eigenaar) ---------- */
 var BK="mijn-recepten-backup";
@@ -482,14 +513,46 @@ $("bk-file").addEventListener("change",function(){var f=this.files&&this.files[0
     sb.from("recipes").insert(rows).then(function(x){if(x.error)throw x.error;return load()})
       .then(function(){note(rows.length+" recepten teruggezet")},function(e){note(e.message||"Terugzetten mislukt")})};
   rd.readAsText(f)});
-$("auth").addEventListener("click",function(){if(session){sb.auth.signOut()}else{$("login").hidden=false;$("l-e").focus()}});
+var lmode="in";
+function setMode(m){lmode=m;
+  var T={in:["Inloggen","Inloggen"],up:["Account maken","Account maken"],reset:["Wachtwoord vergeten","Stuur me een mail"],"new":["Nieuw wachtwoord kiezen","Wachtwoord opslaan"]};
+  $("l-title").textContent=T[m][0];$("l-go").textContent=T[m][1];
+  $("l-el").hidden=(m==="new");$("l-pl").hidden=(m==="reset");$("l-forgot").hidden=(m!=="in");$("l-switch").hidden=(m==="new");
+  $("l-switch").textContent=m==="in"?"Nog geen account? Maak er een":"Heb je al een account? Log in";
+  $("l-p").autocomplete=(m==="up"||m==="new")?"new-password":"current-password";
+  $("l-pl").firstChild.textContent=m==="new"?"Nieuw wachtwoord (minstens 8 tekens)":m==="up"?"Kies een wachtwoord (minstens 8 tekens)":"Wachtwoord"}
+function openLogin(m){$("login").hidden=false;setMode(m);if($("login").scrollIntoView)$("login").scrollIntoView({block:"center"});(m==="new"?$("l-p"):$("l-e")).focus()}
+$("auth").addEventListener("click",function(){if(session){sb.auth.signOut()}else{openLogin("in")}});
 $("l-cancel").addEventListener("click",function(){$("login").hidden=true});
-$("l-go").addEventListener("click",function(){sb.auth.signInWithPassword({email:$("l-e").value.trim(),password:$("l-p").value}).then(function(r){
-  if(r.error){note("Inloggen mislukt: controleer e-mail en wachtwoord")}else{$("login").hidden=true;$("l-p").value=""}})});
+$("l-switch").addEventListener("click",function(){setMode(lmode==="in"?"up":"in")});
+$("l-forgot").addEventListener("click",function(){setMode("reset")});
+function hereUrl(){return location.origin+location.pathname}
+$("l-go").addEventListener("click",function(){
+  var email=$("l-e").value.trim(),pw=$("l-p").value;
+  if(lmode==="in"){
+    sb.auth.signInWithPassword({email:email,password:pw}).then(function(r){
+      if(r.error){note("Inloggen mislukt: controleer e-mail en wachtwoord")}else{$("login").hidden=true;$("l-p").value=""}})}
+  else if(lmode==="up"){
+    if(!email){note("Vul je e-mailadres in");return}
+    if(pw.length<8){note("Kies een wachtwoord van minstens 8 tekens");return}
+    sb.auth.signUp({email:email,password:pw,options:{emailRedirectTo:hereUrl()}}).then(function(r){
+      if(r.error){note(r.error.message||"Account maken mislukt");return}
+      $("login").hidden=true;$("l-p").value="";
+      note(r.data&&r.data.session?"Account gemaakt, je bent ingelogd":"Bijna klaar: klik op de link in de mail die we je stuurden (kijk ook in je spam)")})}
+  else if(lmode==="reset"){
+    if(!email){note("Vul je e-mailadres in");return}
+    sb.auth.resetPasswordForEmail(email,{redirectTo:hereUrl()}).then(function(r){
+      if(r.error){note(r.error.message||"Versturen mislukt");return}
+      $("login").hidden=true;note("Als dit adres bij een account hoort, krijg je een mail met een link")})}
+  else if(lmode==="new"){
+    if(pw.length<8){note("Kies een wachtwoord van minstens 8 tekens");return}
+    sb.auth.updateUser({password:pw}).then(function(r){
+      if(r.error){note(r.error.message||"Opslaan mislukt");return}
+      $("login").hidden=true;$("l-p").value="";note("Je nieuwe wachtwoord is opgeslagen")})}});
 var cfg=window.CFG||{};
 if(window.supabase&&cfg.url&&cfg.key){sb=supabase.createClient(cfg.url,cfg.key);
-  sb.auth.onAuthStateChange(function(ev,s){setAuth(s)});
-  load().catch(function(){loaded=true;render();note("Geen verbinding: laatst opgeslagen recepten worden getoond")})}
+  recipesReady=load().catch(function(){loaded=true;render();note("Geen verbinding: laatst opgeslagen recepten worden getoond")});
+  sb.auth.onAuthStateChange(function(ev,s){setAuth(s);if(ev==="PASSWORD_RECOVERY"){if(location.hash)location.hash="";setTimeout(function(){openLogin("new")},60)}})}
 else{$("foot").hidden=true;loaded=true;note("Vul eerst config.js in")}
 render();restoreTimers();
 
