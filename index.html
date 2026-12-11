@@ -219,11 +219,24 @@ function beep(){var ok=false;
   try{if(navigator.vibrate)navigator.vibrate([250,120,250])}catch(e){}}
 function fmtClock(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;function z(n){return n<10?"0"+n:""+n}return h?h+":"+z(m)+":"+z(x):m+":"+z(x)}
 function durLabel(sec){if(sec<60)return sec+" sec";if(sec%60===0)return fmtMin(sec/60);return Math.floor(sec/60)+" min "+(sec%60)+" sec"}
-var TRE=/(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(minuten|minuut|min|uren|uur|seconden|seconde|sec)(?![a-zà-ÿ])/gi;
-function stepTimers(text){var out=[],m;TRE.lastIndex=0;
-  while((m=TRE.exec(text))){var n=parseFloat(m[1].replace(",","."));var u=m[2].toLowerCase();
+var NW={een:1,twee:2,drie:3,vier:4,vijf:5,zes:6,zeven:7,acht:8,negen:9,tien:10,elf:11,twaalf:12,dertien:13,veertien:14,vijftien:15,zestien:16,zeventien:17,achttien:18,negentien:19,twintig:20,dertig:30,veertig:40,vijftig:50,zestig:60};
+(function(){var u=["een","twee","drie","vier","vijf","zes","zeven","acht","negen"],t={twintig:20,dertig:30,veertig:40,vijftig:50};
+  u.forEach(function(w,i){Object.keys(t).forEach(function(k){NW[w+"en"+k]=t[k]+i+1})})})();
+var NUMW="\\d+(?:[.,]\\d+)?|"+Object.keys(NW).sort(function(a,b){return b.length-a.length}).join("|");
+var TRE=new RegExp("\\b("+NUMW+")(?:\\s*[-–]\\s*(?:"+NUMW+"))?\\s*(minuten|minuut|min|uren|uur|seconden|seconde|sec)(?![a-z])","g");
+var SPEC=[[/\b(?:drie|3)\s*kwartier(?![a-z])/g,2700],[/\b(?:een\s+)?kwartier(?![a-z])/g,900],
+  [/\b(?:anderhalf|anderhalve)\s+uur(?![a-z])/g,5400],[/\b(?:een\s+)?half\s+uur(?![a-z])/g,1800],[/\b(?:een\s+)?halve\s+uur(?![a-z])/g,1800],
+  [/\banderhalve\s+minuut(?![a-z])/g,90],[/\b(?:een\s+)?halve\s+minuut(?![a-z])/g,30]];
+function stepTimers(text){
+  var t=String(text||"").toLowerCase().replace(/ë/g,"e"),found=[],m;
+  SPEC.forEach(function(s){s[0].lastIndex=0;
+    t=t.replace(s[0],function(x,off){found.push({i:off,sec:s[1]});return new Array(x.length+1).join(" ")})});
+  TRE.lastIndex=0;
+  while((m=TRE.exec(t))){var n=/^\d/.test(m[1])?parseFloat(m[1].replace(",",".")):NW[m[1]];var u=m[2];
     var sec=Math.round(u.charAt(0)==="u"?n*3600:(u.charAt(0)==="s"?n:n*60));
-    if(sec>0&&sec<=86400)out.push({sec:sec})}
+    if(sec>0&&sec<=86400)found.push({i:m.index,sec:sec})}
+  found.sort(function(a,b){return a.i-b.i});
+  var seen={},out=[];found.forEach(function(x){if(x.sec<=86400&&!seen[x.sec]){seen[x.sec]=1;out.push({sec:x.sec})}});
   return out}
 function saveTimers(){try{localStorage.setItem(TK,JSON.stringify(timers.map(function(t){return{end:t.end,label:t.label,done:t.done}})))}catch(e){}}
 function anyDone(){return timers.some(function(t){return t.done})}
