@@ -86,7 +86,7 @@ textarea{resize:vertical}
 .mark{flex:none;font-weight:800;color:var(--muted);min-width:1.4em}
 .item{display:flex;gap:8px;align-items:stretch;margin-top:10px}
 .item .rec{margin-top:0;flex:1}
-.fav{flex:none;width:52px;appearance:none;border:0;background:var(--card);color:var(--muted);font:inherit;font-size:1.5rem;border-radius:16px 16px 4px 16px;cursor:pointer}
+.fav{flex:none;width:52px;appearance:none;border:0;background:var(--card);color:var(--muted);font:inherit;font-size:1.5rem;border-radius:16px;cursor:pointer}
 .fav[aria-pressed="true"]{color:var(--c2)}
 .fav:focus-visible,.tbtn:focus-visible,.tstop:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .stepwrap{margin-top:10px}
@@ -103,6 +103,9 @@ textarea{resize:vertical}
 .note{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:600;z-index:5}
 #foot{margin-top:36px;text-align:center}
 #login h2{margin:0 0 14px;font-size:1.25rem}
+.nw{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;background:var(--c1);color:var(--on);font-size:.72rem;font-weight:800;vertical-align:middle}
+.rec>span:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.rec .nw{margin-left:0}
 .fld{margin-bottom:14px}
 .fld label{margin-bottom:0}
 .pw{display:block;position:relative;margin-top:6px}
@@ -189,6 +192,9 @@ var H0=location.hash,RECOVERY=/[#&]type=recovery/.test(H0),recShown=false,
 var sb=null,session=null,owner=false,uid=null,recipesReady=Promise.resolve(),recipes=[],loaded=false,formOpen=false,editing=null,LS="mijn-recepten-v1";
 var view={id:null,serv:null},doneI={},doneS={},wl=null,wlBusy=false;
 var FAV={id:"favorieten",n:"Favorieten",e:"♥",c:"t2"};
+var NEWT={id:"nieuw",n:"Nieuw",e:"✨",c:"t1"},NEWDAYS=14;
+function isNew(r){return !!r.at&&isFinite(r.at)&&Date.now()-r.at>=0&&Date.now()-r.at<NEWDAYS*864e5}
+function newRecipes(){return recipes.filter(isNew).sort(function(a,b){return b.at-a.at})}
 
 /* ---------- favorieten (alleen op dit apparaat) ---------- */
 var FK="mijn-recepten-fav",FKU="mijn-recepten-fav-account";
@@ -219,7 +225,8 @@ function favBtn(r){var b=el("button","fav");b.type="button";var on=isFav(r.id);
 function recRow(r,withCat){
   var c=catById(r.c)||{id:r.c,e:"🍽️",n:""};
   var w=el("div","item"),b=el("button","rec");b.type="button";
-  b.appendChild(el("span",null,(withCat?c.e+" ":"")+r.t));
+  var t1=el("span",null,(withCat?c.e+" ":"")+r.t);if(isNew(r))t1.appendChild(el("span","nw","Nieuw"));
+  b.appendChild(t1);
   var sub=[];if(withCat&&c.n)sub.push(c.n);if(r.mn)sub.push(fmtMin(r.mn));if(r.sv)sub.push(personen(r.sv));
   if(sub.length)b.appendChild(el("span","k2",sub.join(" · ")));
   b.onclick=function(){location.hash="#"+r.c+"/"+r.id};
@@ -346,11 +353,12 @@ $("q").addEventListener("input",renderSearch);
 
 /* ---------- menu ---------- */
 function updateCounts(){CATS.forEach(function(c){var n=recipes.filter(function(r){return r.c===c.id}).length;var k=document.querySelector('[data-k="'+c.id+'"]');if(k)k.textContent=n===1?"1 recept":n+" recepten"});
-  var f=document.querySelector('[data-k="favorieten"]');if(f){var m=favRecipes().length;f.textContent=m===1?"1 favoriet":m+" favorieten"}}
-[FAV].concat(CATS).forEach(function(c){
+  var f=document.querySelector('[data-k="favorieten"]');if(f){var m=favRecipes().length;f.textContent=m===1?"1 favoriet":m+" favorieten"}
+  var nk=document.querySelector('[data-k="nieuw"]');if(nk){var nn=newRecipes().length;nk.textContent=nn===1?"1 nieuw recept":nn+" nieuwe recepten";nk.closest("button").hidden=!nn}}
+[NEWT,FAV].concat(CATS).forEach(function(c){
   var b=document.createElement("button");
   b.type="button";b.className="tile "+c.c;
-  b.innerHTML='<span class="e">'+c.e+'</span><span><span class="n">'+c.n+'</span><br><span class="k" data-k="'+c.id+'">0 '+(c===FAV?"favorieten":"recepten")+'</span></span>';
+  b.innerHTML='<span class="e">'+c.e+'</span><span><span class="n">'+c.n+'</span><br><span class="k" data-k="'+c.id+'">0 '+(c===FAV?"favorieten":c===NEWT?"nieuwe recepten":"recepten")+'</span></span>';
   b.addEventListener("click",function(){location.hash=c.id});
   $("grid").appendChild(b)});
 
@@ -362,6 +370,10 @@ function renderList(c){var L=$("list");L.textContent="";
   if(!mine.length){var e=el("div","empty");e.appendChild(el("p","big",c.e));e.appendChild(el("strong",null,"Nog geen recepten"));e.appendChild(el("p",null,owner?"Tik op Nieuw recept om je eerste gerecht toe te voegen.":"Hier komen binnenkort recepten."));L.appendChild(e)}
   mine.forEach(function(r){L.appendChild(recRow(r,false))});
   show("list")}
+function renderNew(){var L=$("list");L.textContent="";$("cat-title").hidden=false;var f=newRecipes();
+  if(!f.length){var e=el("div","empty");e.appendChild(el("p","big","✨"));e.appendChild(el("strong",null,"Niets nieuws"));
+    e.appendChild(el("p",null,"Recepten die de laatste "+NEWDAYS+" dagen zijn toegevoegd, staan hier."));L.appendChild(e)}
+  f.forEach(function(r){L.appendChild(recRow(r,true))});show("list")}
 function renderFavs(){var L=$("list");L.textContent="";$("cat-title").hidden=false;var f=favRecipes();
   if(!f.length){var e=el("div","empty");e.appendChild(el("p","big","♡"));e.appendChild(el("strong",null,"Nog geen favorieten"));
     e.appendChild(el("p",null,"Tik op het hartje bij een recept om het hier terug te vinden."));L.appendChild(e)}
@@ -380,7 +392,8 @@ function shareRec(c,r){
 function renderDetail(c,r){
   initView(r);$("cat-title").hidden=true;
   var D=$("detail");D.textContent="";
-  D.appendChild(el("h1","dtitle",r.t));
+  var h1=el("h1","dtitle",r.t);if(isNew(r))h1.appendChild(el("span","nw","Nieuw"));
+  D.appendChild(h1);
   if(r.mn)D.appendChild(el("p","meta","Bereidingstijd: "+fmtMin(r.mn)));
   if(r.sv){
     var st=el("div","row");st.style.margin="8px 0 4px";
@@ -469,8 +482,9 @@ $("back").addEventListener("click",function(){
 
 /* ---------- routing ---------- */
 function render(){
-  var p=parts(),isFavView=p[0]==="favorieten",c=catById(p[0]),r=c&&p[1]?recById(p[1]):null,cooking=!!(c&&p[1]&&p[2]==="koken"&&r);
-  $("menu").hidden=!!c||isFavView;$("cat").hidden=(!c&&!isFavView)||cooking;$("cook").hidden=!cooking;
+  var p=parts(),isFavView=p[0]==="favorieten",isNewView=p[0]==="nieuw",c=catById(p[0]),r=c&&p[1]?recById(p[1]):null,cooking=!!(c&&p[1]&&p[2]==="koken"&&r);
+  $("menu").hidden=!!c||isFavView||isNewView;$("cat").hidden=(!c&&!isFavView&&!isNewView)||cooking;$("cook").hidden=!cooking;
+  if(isNewView){formOpen=false;$("cat-title").textContent="✨ Nieuw";renderNew();setWake(false);return}
   if(isFavView){formOpen=false;$("cat-title").textContent="♥ Favorieten";renderFavs();setWake(false);return}
   if(!c){updateCounts();renderSearch();setWake(false);return}
   $("cat-title").textContent=c.n;
@@ -482,9 +496,9 @@ function render(){
 window.addEventListener("hashchange",function(){formOpen=false;render();window.scrollTo(0,0)});
 
 /* ---------- gegevens en inloggen ---------- */
-try{recipes=(JSON.parse(localStorage.getItem(LS)||"[]")||[]).map(function(x){return{id:x.id,t:x.t,c:x.c,i:x.i||[],s:x.s||[],sv:x.sv||null,mn:x.mn||null}})}catch(e){recipes=[]}
+try{recipes=(JSON.parse(localStorage.getItem(LS)||"[]")||[]).map(function(x){return{id:x.id,t:x.t,c:x.c,i:x.i||[],s:x.s||[],sv:x.sv||null,mn:x.mn||null,at:x.at||null}})}catch(e){recipes=[]}
 function load(){return sb.from("recipes").select("*").order("title").then(function(r){if(r.error)throw r.error;
-  recipes=r.data.map(function(x){return{id:x.id,t:x.title,c:x.category,i:x.ingredients||[],s:x.steps||[],sv:x.servings||null,mn:x.minutes||null}});
+  recipes=r.data.map(function(x){return{id:x.id,t:x.title,c:x.category,i:x.ingredients||[],s:x.steps||[],sv:x.servings||null,mn:x.minutes||null,at:x.created_at?Date.parse(x.created_at):null}});
   loaded=true;try{localStorage.setItem(LS,JSON.stringify(recipes))}catch(e){}
   Object.keys(favs).forEach(function(id){if(!recById(id))delete favs[id]});saveFavs();render()})}
 function setAuth(s){session=s;
