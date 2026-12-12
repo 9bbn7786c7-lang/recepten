@@ -184,6 +184,8 @@ var CATS=[
  {id:"snacks",n:"Snacks",e:"🥨",c:"t3"},
  {id:"drankjes",n:"Drankjes",e:"🍹",c:"t4"}
 ];
+var H0=location.hash,RECOVERY=/[#&]type=recovery/.test(H0),recShown=false,
+  AUTHERR=/[#&]error=/.test(H0)?((/error_code=([^&]+)/.exec(H0)||[])[1]||"fout"):null;
 var sb=null,session=null,owner=false,uid=null,recipesReady=Promise.resolve(),recipes=[],loaded=false,formOpen=false,editing=null,LS="mijn-recepten-v1";
 var view={id:null,serv:null},doneI={},doneS={},wl=null,wlBusy=false;
 var FAV={id:"favorieten",n:"Favorieten",e:"♥",c:"t2"};
@@ -564,7 +566,9 @@ $("l-go").addEventListener("click",function(){
 var cfg=window.CFG||{};
 if(window.supabase&&cfg.url&&cfg.key){sb=supabase.createClient(cfg.url,cfg.key);
   recipesReady=load().catch(function(){loaded=true;render();note("Geen verbinding: laatst opgeslagen recepten worden getoond")});
-  sb.auth.onAuthStateChange(function(ev,s){setAuth(s);if(ev==="PASSWORD_RECOVERY"){if(location.hash)location.hash="";setTimeout(function(){openLogin("new")},60)}})}
+  sb.auth.onAuthStateChange(function(ev,s){setAuth(s);
+    if(ev==="PASSWORD_RECOVERY"||(RECOVERY&&s&&!recShown)){recShown=true;if(location.hash)location.hash="";setTimeout(function(){openLogin("new")},60)}});
+  if(AUTHERR)note(AUTHERR==="otp_expired"?"Deze link is verlopen of al gebruikt. Sommige mailprogramma's openen de link al vooraf. Vraag een nieuwe aan via Wachtwoord vergeten en open die meteen.":"Deze link werkt niet. Vraag een nieuwe aan via Wachtwoord vergeten.")}
 else{$("foot").hidden=true;loaded=true;note("Vul eerst config.js in")}
 render();restoreTimers();
 
